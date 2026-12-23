@@ -88,8 +88,6 @@ h1{font-size:26px;margin:6px 0 4px;line-height:1.25}
 .btn.ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
 .btn.gold{background:var(--gold);color:#20180a}
 .btn[hidden]{display:none!important}
-.speak{margin-top:10px;width:100%;background:transparent;border:1px dashed var(--line);color:var(--dim);
- border-radius:11px;padding:10px;font-size:13px;cursor:pointer}
 .stars{font-size:30px;letter-spacing:6px;color:var(--gold);text-align:center;margin:8px 0}
 .big{font-size:20px;font-weight:800;text-align:center;margin:2px 0 6px}
 .ctr{text-align:center;color:var(--dim);font-size:13.5px}
@@ -138,7 +136,6 @@ footer{text-align:center;color:var(--dim);font-size:11px;margin-top:18px}
    <text x="60" y="104" text-anchor="middle" font-size="9" fill="#9db8a9">خارج التغطية</text>
   </svg>
   <ul class="clues"><li id="c1"></li><li id="c2"></li><li id="c3"></li></ul>
-  <button class="speak" id="speak">🔊 اسمع القرائن</button>
  </div>
  <div class="choices" id="choices">
   <button class="ch" data-i="0"></button><button class="ch" data-i="1"></button>
@@ -175,7 +172,7 @@ var S={mode:"p",stage:0,qi:0,lives:5,wrong:0,streak:0,qs:[],locked:false};
 var MODES={p:{n:D.players.length,per:5,label:"خمن اللاعب"},m:{n:D.matches.length,per:5,label:"خمن الماتش"}};
 function stages(m){return Math.floor(MODES[m].n/MODES[m].per)}
 function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
-function show(id){var s=document.querySelectorAll(".screen");for(var i=0;i<s.length;i++)s[i].className="screen";$(id).className="screen on";window.scrollTo(0,0);stopSpeak()}
+function show(id){var s=document.querySelectorAll(".screen");for(var i=0;i<s.length;i++)s[i].className="screen";$(id).className="screen on";window.scrollTo(0,0)}
 function pts(){var t=P.pts||0;$("pts").textContent=num(t)}
 function prog(){
  var up=P.p.u||0,um=P.m.u||0;
@@ -294,27 +291,6 @@ $("theme").addEventListener("click",function(){
  try{localStorage.setItem("kl_theme",l?"l":"d")}catch(e){}
 });
 try{if(localStorage.getItem("kl_theme")==="l"){document.body.classList.add("light");$("theme").textContent="☀️"}}catch(e){}
-var SP=null;
-function stopSpeak(){try{if(window.speechSynthesis)window.speechSynthesis.cancel()}catch(e){}$("speak").textContent="🔊 اسمع القرائن"}
-$("speak").addEventListener("click",function(){
- if(!("speechSynthesis" in window)){$("speak").textContent="الصوت مش متاح على المتصفح ده";return}
- var q=S.qs[S.qi];if(!q)return;
- var vs=window.speechSynthesis.getVoices()||[];
- var ar=vs.filter(function(x){return /^ar/i.test(x.lang)})[0];
- if(vs.length&&!ar){$("speak").textContent="مفيش صوت عربي متثبّت على الجهاز";setTimeout(function(){$("speak").textContent="🔊 اسمع القرائن"},2600);return}
- stopSpeak();
- var txt="قرينة أولى: "+q.clues[0].replace(/<[^>]+>/g,"")+". قرينة تانية: "+q.clues[1]+". قرينة تالتة: "+q.clues[2];
- var u=new SpeechSynthesisUtterance(txt);u.lang="ar-EG";u.rate=.95;
- var v=(window.speechSynthesis.getVoices()||[]).filter(function(x){return /^ar/i.test(x.lang)})[0];
- if(v)u.voice=v;
- $("speak").textContent="⏳ بجهّز الصوت…";
- var t0=Date.now();
- u.onstart=function(){t0=0;$("speak").textContent="⏹ وقّف الصوت"};
- setTimeout(function(){if(t0&&Date.now()-t0>2500){$("speak").textContent="🔊 اسمع القرائن";try{window.speechSynthesis.cancel()}catch(e){}}},2600);
- u.onend=function(){$("speak").textContent="🔊 اسمع القرائن"};
- u.onerror=function(){$("speak").textContent="🔊 اسمع القرائن"};
- SP=u;window.speechSynthesis.speak(u);
-});
 if("serviceWorker" in navigator&&location.protocol==="https:"){
  window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})});
 }
